@@ -1,0 +1,110 @@
+import { db, getTodayDateStr, hashPin } from '../db/dexie';
+import type { Language, Shop } from '../types';
+
+export async function seedDemoShop(lang: Language): Promise<Shop> {
+  const now = new Date().toISOString();
+  const today = getTodayDateStr();
+  const shopCode = 'MP-4829';
+
+  const demoShop: Shop = {
+    id: crypto.randomUUID(),
+    shop_code: shopCode,
+    pin_hash: await hashPin('1234'),
+    shop_name: lang === 'hi' ? 'गुप्ता जनरल स्टोर (डेमो)' : 'Gupta General Store (Demo)',
+    owner_name: lang === 'hi' ? 'राजेश गुप्ता' : 'Rajesh Gupta',
+    upi_id: 'gupta.store@ybl',
+    language: lang,
+    printer_size: '58mm',
+    failed_attempts: 0,
+    locked_until: null,
+    created_at: now,
+    updated_at: now,
+  };
+
+  const demoSavedItems = [
+    { name: 'चीनी', default_qty: '1kg', last_rate: 45, usage_count: 18 },
+    { name: 'आटा', default_qty: '5kg', last_rate: 210, usage_count: 15 },
+    { name: 'चायपत्ती', default_qty: '250g', last_rate: 80, usage_count: 12 },
+    { name: 'सरसों तेल', default_qty: '1L', last_rate: 150, usage_count: 10 },
+    { name: 'अरहर दाल', default_qty: '1kg', last_rate: 140, usage_count: 8 },
+    { name: 'साबुन', default_qty: '1', last_rate: 40, usage_count: 7 },
+  ];
+
+  const demoParchis = [
+    {
+      id: crypto.randomUUID(),
+      shop_code: shopCode,
+      bill_number: 102,
+      bill_date: today,
+      customer_name: 'रमेश शर्मा',
+      items: [
+        { id: crypto.randomUUID(), name: 'चीनी', qty: '1kg', rate: 68, total: 68 },
+        { id: crypto.randomUUID(), name: 'चायपत्ती', qty: '250g', rate: 80, total: 80 },
+        { id: crypto.randomUUID(), name: 'साबुन', qty: '1', rate: 40, total: 40 },
+      ],
+      total_amount: 188,
+      payment_status: 'paid_cash' as const,
+      is_held: false,
+      is_deleted: false,
+      sync_status: 'pending' as const,
+      created_at: now,
+      updated_at: now,
+    },
+    {
+      id: crypto.randomUUID(),
+      shop_code: shopCode,
+      bill_number: 101,
+      bill_date: today,
+      customer_name: 'सुरेश किराना',
+      items: [
+        { id: crypto.randomUUID(), name: 'आटा', qty: '10kg', rate: 420, total: 420 },
+        { id: crypto.randomUUID(), name: 'अरहर दाल', qty: '2kg', rate: 250, total: 250 },
+      ],
+      total_amount: 670,
+      payment_status: 'unpaid' as const,
+      is_held: false,
+      is_deleted: false,
+      sync_status: 'pending' as const,
+      created_at: now,
+      updated_at: now,
+    },
+    {
+      id: crypto.randomUUID(),
+      shop_code: shopCode,
+      bill_number: 103,
+      bill_date: today,
+      customer_name: 'ग्राहक #2',
+      items: [
+        { id: crypto.randomUUID(), name: 'सरसों तेल', qty: '1L', rate: 150, total: 150 },
+        { id: crypto.randomUUID(), name: 'नमक', qty: '1 pkt', rate: 30, total: 30 },
+      ],
+      total_amount: 180,
+      payment_status: 'paid_cash' as const,
+      is_held: true,
+      is_deleted: false,
+      sync_status: 'pending' as const,
+      created_at: now,
+      updated_at: now,
+    },
+  ];
+
+  await db.transaction('rw', db.shops, db.parchis, db.saved_items, async () => {
+    await db.shops.clear();
+    await db.parchis.clear();
+    await db.saved_items.clear();
+    await db.shops.put(demoShop);
+    for (const p of demoParchis) {
+      await db.parchis.put(p);
+    }
+    for (const item of demoSavedItems) {
+      await db.saved_items.put({
+        id: crypto.randomUUID(),
+        shop_code: shopCode,
+        ...item,
+        updated_at: now,
+      });
+    }
+  });
+
+  return demoShop;
+}
