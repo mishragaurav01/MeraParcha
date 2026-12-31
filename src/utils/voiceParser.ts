@@ -1,4 +1,9 @@
 import type { ParchiItem, SavedItem } from '../types';
+import { toHinglish } from './transliterate';
+
+export interface VoiceParseOptions {
+  transliterateToHinglish?: boolean;
+}
 
 const HINDI_NUMBERS: Record<string, number> = {
   'एक': 1,
@@ -32,6 +37,19 @@ const HINDI_NUMBERS: Record<string, number> = {
   'char': 4,
   'paanch': 5,
   'panch': 5,
+  'chhe': 6,
+  'saat': 7,
+  'aath': 8,
+  'nau': 9,
+  'das': 10,
+  'bees': 20,
+  'tees': 30,
+  'chalis': 40,
+  'pachas': 50,
+  'saath': 60,
+  'sattar': 70,
+  'assi': 80,
+  'nabbe': 90,
   'sau': 100,
 };
 
@@ -40,7 +58,9 @@ const COLLOQUIAL_WEIGHTS: Array<{ pattern: RegExp; replacement: string }> = [
   { pattern: /सवा\s*(किलो|kg|लीटर|l)?/gi, replacement: '1.25kg' },
   { pattern: /आधा\s*(किलो|kg|लीटर|l)?/gi, replacement: '500g' },
   { pattern: /एक\s*पाव|पाव\s*भर|पाव/gi, replacement: '250g' },
-  { pattern: /aadha\s*(kilo|kg)?/gi, replacement: '500g' },
+  { pattern: /\b(aadha|adha)\s*(kilo|kg|liter|litre|l)?\b/gi, replacement: '500g' },
+  { pattern: /\b(dedh)\s*(kilo|kg|liter|litre|l)?\b/gi, replacement: '1.5kg' },
+  { pattern: /\bpav\b/gi, replacement: '250g' },
 ];
 
 const UNIT_PATTERN =
@@ -94,9 +114,17 @@ function normalizeHindiNumbers(input: string): string {
     .replace(/[०-९]/g, (d) => String('०१२३४५६७८९'.indexOf(d)))
     .replace(/[।॥;!?]+/g, ', ');
 
-  // Handle compound numbers like "एक सौ पचास" -> "150", "दो सौ" -> "200"
+  // Handle compound numbers like "एक सौ पचास" -> "150", "paanch sau" / "paanchsau" -> "500"
   text = text.replace(
-    /\b(एक|दो|तीन|चार|पांच|पाँच|छह|सात|आठ|नौ)\s+सौ(\s+(दस|बीस|पच्चीस|तीस|चालीस|पचास|साठ|सत्तर|अस्सी|नब्बे))?/gi,
+    /\b(एक|दो|तीन|चार|पांच|पाँच|छह|सात|आठ|नौ|ek|do|teen|char|paanch|panch|chhe|saat|aath|nau)\s*सौ(\s+(दस|बीस|पच्चीस|तीस|चालीस|पचास|साठ|सत्तर|अस्सी|नब्बे))?/gi,
+    (_m, hundreds, _rest, tens) => {
+      const h = (HINDI_NUMBERS[hundreds.toLowerCase()] || 1) * 100;
+      const t = tens ? HINDI_NUMBERS[tens.toLowerCase()] || 0 : 0;
+      return String(h + t);
+    }
+  );
+  text = text.replace(
+    /\b(ek|do|teen|char|paanch|panch|chhe|saat|aath|nau)\s*sau(\s+(das|bees|tees|chalis|pachas|saath|sattar|assi|nabbe))?\b/gi,
     (_m, hundreds, _rest, tens) => {
       const h = (HINDI_NUMBERS[hundreds.toLowerCase()] || 1) * 100;
       const t = tens ? HINDI_NUMBERS[tens.toLowerCase()] || 0 : 0;
@@ -104,7 +132,7 @@ function normalizeHindiNumbers(input: string): string {
     }
   );
 
-  text = text.replace(/\bडेढ़\s+सौ\b/gi, '150');
+  text = text.replace(/\b(डेढ़\s+सौ|dedh\s*sau)\b/gi, '150');
 
   for (const { pattern, replacement } of COLLOQUIAL_WEIGHTS) {
     text = text.replace(pattern, ` ${replacement} `);
@@ -157,7 +185,7 @@ function splitIntoChunks(normalized: string): string[] {
   return chunks;
 }
 
-function parseChunk(chunk: string, savedItems: SavedItem[]): ParchiItem | null {
+function parseChunk(chunk: string, savedItems: SavedItem[], options?: VoiceParseOptions): ParchiItem | null {
   const rawTokens = chunk
     .replace(/[₹।॥.,!?;:()]+/g, ' ')
     .split(/\s+/)
@@ -203,8 +231,9 @@ function parseChunk(chunk: string, savedItems: SavedItem[]): ParchiItem | null {
     nameParts.push(tok);
   }
 
-  const itemName = nameParts.join(' ').trim();
-  if (!itemName) return null;
+  const rawItemName = nameParts.join(' ').trim();
+  if (!rawItemName) return null;
+  const itemName = options?.transliterateToHinglish ? toHinglish(rawItemName) : rawItemName;
 
   let total = 0;
   let qty = qtyParts.join(' ').trim() || '1';
@@ -241,14 +270,18 @@ function parseChunk(chunk: string, savedItems: SavedItem[]): ParchiItem | null {
   };
 }
 
-export function parseHindiVoiceTranscript(transcript: string, savedItems: SavedItem[] = []): ParchiItem[] {
+export function parseHindiVoiceTranscript(
+  transcript: string,
+  savedItems: SavedItem[] = [],
+  options?: VoiceParseOptions
+): ParchiItem[] {
   if (!transcript || !transcript.trim()) return [];
   const normalized = normalizeHindiNumbers(transcript);
   const chunks = splitIntoChunks(normalized);
   const items: ParchiItem[] = [];
 
   for (const chunk of chunks) {
-    const parsed = parseChunk(chunk, savedItems);
+    const parsed = parseChunk(chunk, savedItems, options);
     if (parsed) {
       items.push(parsed);
     }

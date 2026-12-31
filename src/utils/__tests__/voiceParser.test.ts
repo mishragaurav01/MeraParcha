@@ -54,4 +54,20 @@ describe('parseHindiVoiceTranscript', () => {
     expect(items[0]).toMatchObject({ name: 'चीनी', qty: '5kg', total: 600 });
     expect(items[1]).toMatchObject({ name: 'आटा', qty: '10kg', total: 800 });
   });
+
+  it('parses Hinglish colloquial weights and compound hundreds like badam adha kilo paanchsau', () => {
+    const items = parseHindiVoiceTranscript('badam adha kilo paanchsau');
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ name: 'badam', qty: '500g', total: 500 });
+  });
+
+  it('transliterates Hindi voice items to Hinglish when app language is English', () => {
+    const items = parseHindiVoiceTranscript('चीनी 1 किलो 68, बादाम आधा किलो 500, पोहा 40', [], {
+      transliterateToHinglish: true,
+    });
+    expect(items).toHaveLength(3);
+    expect(items[0]).toMatchObject({ name: 'Cheeni', qty: '1kg', total: 68 });
+    expect(items[1]).toMatchObject({ name: 'Badam', qty: '500g', total: 500 });
+    expect(items[2]).toMatchObject({ name: 'Poha', qty: '1', total: 40 });
+  });
 });

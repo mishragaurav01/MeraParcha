@@ -24,6 +24,8 @@ export function VoiceListening({
 }: VoiceListeningProps) {
   const [transcript, setTranscript] = useState('');
   const [parsedItems, setParsedItems] = useState<ParchiItem[]>([]);
+  // Default voice recognition to hi-IN even when UI is English, with 1-tap toggle to en-IN
+  const [micLang, setMicLang] = useState<'hi-IN' | 'en-IN'>('hi-IN');
   const [micStatus, setMicStatus] = useState<'starting' | 'listening' | 'stopped' | 'error'>('starting');
   const [micError, setMicError] = useState<string | null>(null);
   const recognitionRef = useRef<any>(null);
@@ -32,7 +34,11 @@ export function VoiceListening({
 
   const updateTranscript = (text: string) => {
     setTranscript(text);
-    setParsedItems(parseHindiVoiceTranscript(text, savedItemsRef.current));
+    setParsedItems(
+      parseHindiVoiceTranscript(text, savedItemsRef.current, {
+        transliterateToHinglish: lang === 'en',
+      })
+    );
   };
 
   useEffect(() => {
@@ -60,7 +66,7 @@ export function VoiceListening({
     }
 
     const recognition = new SpeechRecognition();
-    recognition.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+    recognition.lang = micLang;
     recognition.continuous = true;
     recognition.interimResults = true;
 
@@ -119,7 +125,7 @@ export function VoiceListening({
         // ignore cleanup error
       }
     };
-  }, [lang]);
+  }, [lang, micLang]);
 
   const handleStopAndFinish = () => {
     try {
@@ -142,13 +148,22 @@ export function VoiceListening({
             {t(lang, 'parchiLabel')} #{billNumber} • {micStatus === 'listening' ? t(lang, 'live') : micStatus}
           </span>
         </div>
-        <span
-          className={`min-h-[36px] px-gutter-md rounded-full font-label text-label-sm inline-flex items-center ${
-            micStatus === 'listening' ? 'bg-voice text-on-voice' : 'bg-light-surface-container text-light-on-surface-variant'
-          }`}
-        >
-          {micStatus === 'listening' ? t(lang, 'live') : micStatus}
-        </span>
+        <div className="flex items-center gap-gutter-xs">
+          <button
+            type="button"
+            onClick={() => setMicLang((m) => (m === 'hi-IN' ? 'en-IN' : 'hi-IN'))}
+            className="min-h-[36px] px-gutter-sm rounded-full bg-light-surface-container border border-light-outline-variant text-light-primary font-label text-label-sm inline-flex items-center gap-gutter-xs"
+          >
+            <span>{micLang === 'hi-IN' ? '🎤 हिन्दी' : '🎤 EN-IN'}</span>
+          </button>
+          <span
+            className={`min-h-[36px] px-gutter-md rounded-full font-label text-label-sm inline-flex items-center ${
+              micStatus === 'listening' ? 'bg-voice text-on-voice' : 'bg-light-surface-container text-light-on-surface-variant'
+            }`}
+          >
+            {micStatus === 'listening' ? t(lang, 'live') : micStatus}
+          </span>
+        </div>
       </header>
 
       <main className="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-md">
