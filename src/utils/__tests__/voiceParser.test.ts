@@ -70,4 +70,13 @@ describe('parseHindiVoiceTranscript', () => {
     expect(items[1]).toMatchObject({ name: 'Badam', qty: '500g', total: 500 });
     expect(items[2]).toMatchObject({ name: 'Poha', qty: '1', total: 40 });
   });
+
+  it('maps Indian FMCG brands and English loanwords accurately instead of phonetic Hinglish', () => {
+    const items = parseHindiVoiceTranscript('फॉर्च्यून रिफाइंड 1 लीटर 150, आशीर्वाद आटा 5 किलो 210', [], {
+      transliterateToHinglish: true,
+    });
+    expect(items).toHaveLength(2);
+    expect(items[0]).toMatchObject({ name: 'Fortune Refined', qty: '1L', total: 150 });
+    expect(items[1]).toMatchObject({ name: 'Aashirvaad Aata', qty: '5kg', total: 210 });
+  });
 });
