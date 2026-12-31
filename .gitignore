@@ -3,4 +3,6 @@ dist
 .env
 .env.local
 .vercel
+.neon
 *.local
+.neon
