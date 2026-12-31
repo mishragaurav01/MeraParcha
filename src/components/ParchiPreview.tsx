@@ -1,7 +1,13 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { t } from '../i18n/translations';
 import type { Language, Parchi, Shop } from '../types';
-import { buildWhatsAppParchiUrl, isBLEConnected, printViaBLE, shareParchiImage } from '../utils/printer';
+import {
+  buildWhatsAppParchiUrl,
+  generateUpiQrDataUrl,
+  isBLEConnected,
+  printViaBLE,
+  shareParchiImage,
+} from '../utils/printer';
 
 interface ParchiPreviewProps {
   parchi: Parchi;
@@ -16,6 +22,17 @@ export function ParchiPreview({ parchi, shop, lang, onBackEdit, onNewBill, onSav
   const receiptRef = useRef<HTMLDivElement>(null);
   const [printStatus, setPrintStatus] = useState<string | null>(null);
   const [shareStatus, setShareStatus] = useState<string | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    generateUpiQrDataUrl(shop, parchi, 136).then((url) => {
+      if (active) setQrDataUrl(url);
+    });
+    return () => {
+      active = false;
+    };
+  }, [shop.upi_id, shop.shop_name, parchi.bill_number, parchi.total_amount]);
 
   const handlePrint = async () => {
     if (isBLEConnected()) {
@@ -159,7 +176,22 @@ export function ParchiPreview({ parchi, shop, lang, onBackEdit, onNewBill, onSav
                 </span>
               </div>
 
-              <div className="mt-gutter-md p-gutter-sm rounded-sm bg-light-surface-container-low flex items-center justify-between gap-gutter-sm">
+              {qrDataUrl && (
+                <div className="mt-gutter-md pt-gutter-md border-t border-dashed border-light-outline-variant flex flex-col items-center gap-gutter-xs text-center">
+                  <img
+                    src={qrDataUrl}
+                    alt={`UPI QR ₹${parchi.total_amount}`}
+                    className="w-28 h-28 rounded-sm border border-light-outline-variant bg-white p-1"
+                  />
+                  <span className="font-label text-label-sm text-light-on-surface font-semibold">
+                    {lang === 'hi'
+                      ? `स्कैन करें और ₹${parchi.total_amount} भुगतान करें`
+                      : `Scan & Pay ₹${parchi.total_amount}`}
+                  </span>
+                </div>
+              )}
+
+              <div className="mt-gutter-sm p-gutter-sm rounded-sm bg-light-surface-container-low flex items-center justify-between gap-gutter-sm">
                 <span className="font-label text-label-sm text-light-on-surface-variant truncate">
                   {shop.upi_id ? `UPI: ${shop.upi_id}` : shop.shop_code}
                 </span>

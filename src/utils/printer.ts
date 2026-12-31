@@ -1,5 +1,29 @@
 import { toPng } from 'html-to-image';
+import QRCode from 'qrcode';
 import type { Parchi, PrinterSize, Shop } from '../types';
+
+export function buildUpiPaymentUri(shop: Shop, parchi: Parchi): string | null {
+  const upiId = shop.upi_id?.trim();
+  if (!upiId || parchi.total_amount <= 0) return null;
+  const params = new URLSearchParams({
+    pa: upiId,
+    pn: shop.shop_name,
+    am: String(parchi.total_amount),
+    cu: 'INR',
+    tn: `Parchi #${parchi.bill_number}`,
+  });
+  return `upi://pay?${params.toString()}`;
+}
+
+export async function generateUpiQrDataUrl(shop: Shop, parchi: Parchi, width = 140): Promise<string | null> {
+  const uri = buildUpiPaymentUri(shop, parchi);
+  if (!uri) return null;
+  return QRCode.toDataURL(uri, {
+    width,
+    margin: 1,
+    color: { dark: '#1C1C18', light: '#FFFFFF' },
+  });
+}
 
 let connectedBleCharacteristic: any = null;
 
@@ -86,9 +110,10 @@ function encodeCanvasToEscPosRaster(canvas: HTMLCanvasElement): Uint8Array {
 export async function printViaBLE(parchi: Parchi, shop: Shop, size: PrinterSize): Promise<boolean> {
   if (!connectedBleCharacteristic) return false;
 
+  const qrDataUrl = await generateUpiQrDataUrl(shop, parchi, 160);
   const widthPx = size === '80mm' ? 576 : 384;
   const lineHeight = 30;
-  const totalHeight = 200 + parchi.items.length * lineHeight;
+  const totalHeight = 200 + parchi.items.length * lineHeight + (qrDataUrl ? 190 : 0);
 
   const canvas = document.createElement('canvas');
   canvas.width = widthPx;
@@ -139,6 +164,22 @@ export async function printViaBLE(parchi: Parchi, shop: Shop, size: PrinterSize)
   ctx.fillText('कुल रकम:', 8, y);
   ctx.textAlign = 'right';
   ctx.fillText(`₹${parchi.total_amount}`, widthPx - 8, y);
+  y += 38;
+
+  if (qrDataUrl) {
+    const img = new Image();
+    await new Promise<void>((resolve) => {
+      img.onload = () => resolve();
+      img.onerror = () => resolve();
+      img.src = qrDataUrl;
+    });
+    const qrSize = 140;
+    ctx.drawImage(img, (widthPx - qrSize) / 2, y, qrSize, qrSize);
+    y += qrSize + 6;
+    ctx.font = '14px "Noto Sans Devanagari", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`Scan & Pay ₹${parchi.total_amount} (${shop.upi_id})`, widthPx / 2, y);
+  }
 
   const bytes = encodeCanvasToEscPosRaster(canvas);
   const chunkSize = 180;
