@@ -1,6 +1,12 @@
-# MeraParcha (मेरा पर्चा)
+<p align="center">
+  <img src="public/logo.jpg" alt="MeraParcha Logo" width="110" style="border-radius: 20px;" />
+</p>
 
-**Offline-First Hindi Voice Billing & Digital *Parchi* PWA for Indian Retail Shopkeepers**
+<h1 align="center">MeraParcha (मेरा पर्चा)</h1>
+
+<p align="center">
+  <strong>Offline-First Hindi Voice Billing &amp; Digital <em>Parchi</em> PWA for Indian Retail Shopkeepers</strong>
+</p>
 
 MeraParcha is a mobile-first Progressive Web App (`360×800px` Android-optimized) that turns spoken Hindi into clean, itemized bills (*parchis*) in seconds—complete with **58mm/80mm thermal printing**, **dynamic bill-specific UPI QR codes**, **1-tap WhatsApp sharing**, and **`0 ms` offline-first storage**.
 
