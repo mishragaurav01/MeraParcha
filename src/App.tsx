@@ -343,6 +343,14 @@ export function App() {
           pendingCount={pendingSyncCount}
           isOnline={isOnline}
           onUpdateShop={(updated) => setLang(updated.language)}
+          onResetShop={async () => {
+            await db.transaction('rw', db.shops, db.parchis, db.saved_items, async () => {
+              await db.shops.clear();
+              await db.parchis.clear();
+              await db.saved_items.clear();
+            });
+            setOnboardingStep('welcome');
+          }}
         />
       )}
 

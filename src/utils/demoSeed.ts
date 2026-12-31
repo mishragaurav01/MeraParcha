@@ -22,12 +22,12 @@ export async function seedDemoShop(lang: Language): Promise<Shop> {
   };
 
   const demoSavedItems = [
-    { name: 'चीनी', default_qty: '1kg', last_rate: 45, usage_count: 18 },
-    { name: 'आटा', default_qty: '5kg', last_rate: 210, usage_count: 15 },
-    { name: 'चायपत्ती', default_qty: '250g', last_rate: 80, usage_count: 12 },
-    { name: 'सरसों तेल', default_qty: '1L', last_rate: 150, usage_count: 10 },
-    { name: 'अरहर दाल', default_qty: '1kg', last_rate: 140, usage_count: 8 },
-    { name: 'साबुन', default_qty: '1', last_rate: 40, usage_count: 7 },
+    { name: 'Cheeni', default_qty: '1kg', last_rate: 45, usage_count: 18 },
+    { name: 'Aata', default_qty: '5kg', last_rate: 210, usage_count: 15 },
+    { name: 'Chaipatti', default_qty: '250g', last_rate: 80, usage_count: 12 },
+    { name: 'Sarson Tel', default_qty: '1L', last_rate: 150, usage_count: 10 },
+    { name: 'Arhar Daal', default_qty: '1kg', last_rate: 140, usage_count: 8 },
+    { name: 'Sabun', default_qty: '1', last_rate: 40, usage_count: 7 },
   ];
 
   const demoParchis = [
@@ -36,11 +36,11 @@ export async function seedDemoShop(lang: Language): Promise<Shop> {
       shop_code: shopCode,
       bill_number: 102,
       bill_date: today,
-      customer_name: 'रमेश शर्मा',
+      customer_name: 'Ramesh Sharma',
       items: [
-        { id: crypto.randomUUID(), name: 'चीनी', qty: '1kg', rate: 68, total: 68 },
-        { id: crypto.randomUUID(), name: 'चायपत्ती', qty: '250g', rate: 80, total: 80 },
-        { id: crypto.randomUUID(), name: 'साबुन', qty: '1', rate: 40, total: 40 },
+        { id: crypto.randomUUID(), name: 'Cheeni', qty: '1kg', rate: 68, total: 68 },
+        { id: crypto.randomUUID(), name: 'Chaipatti', qty: '250g', rate: 80, total: 80 },
+        { id: crypto.randomUUID(), name: 'Sabun', qty: '1', rate: 40, total: 40 },
       ],
       total_amount: 188,
       payment_status: 'paid_cash' as const,
@@ -55,10 +55,10 @@ export async function seedDemoShop(lang: Language): Promise<Shop> {
       shop_code: shopCode,
       bill_number: 101,
       bill_date: today,
-      customer_name: 'सुरेश किराना',
+      customer_name: 'Suresh Kirana',
       items: [
-        { id: crypto.randomUUID(), name: 'आटा', qty: '10kg', rate: 420, total: 420 },
-        { id: crypto.randomUUID(), name: 'अरहर दाल', qty: '2kg', rate: 250, total: 250 },
+        { id: crypto.randomUUID(), name: 'Aata', qty: '10kg', rate: 420, total: 420 },
+        { id: crypto.randomUUID(), name: 'Arhar Daal', qty: '2kg', rate: 250, total: 250 },
       ],
       total_amount: 670,
       payment_status: 'unpaid' as const,
@@ -73,10 +73,10 @@ export async function seedDemoShop(lang: Language): Promise<Shop> {
       shop_code: shopCode,
       bill_number: 103,
       bill_date: today,
-      customer_name: 'ग्राहक #2',
+      customer_name: 'Customer #2',
       items: [
-        { id: crypto.randomUUID(), name: 'सरसों तेल', qty: '1L', rate: 150, total: 150 },
-        { id: crypto.randomUUID(), name: 'नमक', qty: '1 pkt', rate: 30, total: 30 },
+        { id: crypto.randomUUID(), name: 'Sarson Tel', qty: '1L', rate: 150, total: 150 },
+        { id: crypto.randomUUID(), name: 'Namak', qty: '1 pkt', rate: 30, total: 30 },
       ],
       total_amount: 180,
       payment_status: 'paid_cash' as const,

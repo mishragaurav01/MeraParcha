@@ -36,7 +36,7 @@ export function VoiceListening({
     setTranscript(text);
     setParsedItems(
       parseHindiVoiceTranscript(text, savedItemsRef.current, {
-        transliterateToHinglish: lang === 'en',
+        transliterateToHinglish: true,
       })
     );
   };

@@ -48,6 +48,7 @@ export function NewParchiEditor({
   const [newPrice, setNewPrice] = useState('');
   const [showCustomer, setShowCustomer] = useState(Boolean(customerName || customerPhone));
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
   const [editQty, setEditQty] = useState('');
   const [editTotal, setEditTotal] = useState('');
   const [heldToast, setHeldToast] = useState(false);
@@ -98,6 +99,7 @@ export function NewParchiEditor({
 
   const startInlineEdit = (item: ParchiItem) => {
     setEditingId(item.id);
+    setEditName(item.name);
     setEditQty(item.qty);
     setEditTotal(String(item.total));
   };
@@ -110,6 +112,7 @@ export function NewParchiEditor({
           it.id === id
             ? {
                 ...it,
+                name: editName.trim() || it.name,
                 qty: editQty.trim() || it.qty,
                 total: Math.round(parsedTotal),
                 rate: Math.round(parsedTotal),
@@ -236,33 +239,43 @@ export function NewParchiEditor({
             ) : (
               items.map((item) =>
                 editingId === item.id ? (
-                  <li key={item.id} className="min-h-[52px] px-gutter-sm py-gutter-xs bg-light-surface-container-low flex items-center gap-gutter-xs">
-                    <span className="flex-1 font-body text-body-md text-light-on-surface font-semibold truncate">{item.name}</span>
+                  <li key={item.id} className="px-gutter-sm py-gutter-sm bg-light-surface-container-low flex flex-col gap-gutter-xs">
                     <input
                       type="text"
-                      value={editQty}
-                      onChange={(e) => setEditQty(e.target.value)}
-                      aria-label="मात्रा बदलें"
-                      className="w-16 min-h-[40px] px-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-primary text-center font-body text-body-md"
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                      placeholder={lang === 'hi' ? 'सामान का नाम लिखें' : 'Item name'}
+                      aria-label={lang === 'hi' ? 'सामान का नाम बदलें' : 'Edit item name'}
+                      autoFocus
+                      className="w-full min-h-[44px] px-gutter-sm rounded-sm bg-light-surface-container-lowest border border-light-primary font-body text-body-md text-light-on-surface"
                     />
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      value={editTotal}
-                      onChange={(e) => setEditTotal(e.target.value)}
-                      aria-label="रकम बदलें"
-                      className="w-16 min-h-[40px] px-gutter-xs rounded-sm bg-light-surface-container-lowest border border-light-primary text-right font-body text-body-md tabular-nums"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => saveInlineEdit(item.id)}
-                      aria-label="सेव करें"
-                      className="w-10 h-10 rounded-sm bg-success text-on-success inline-flex items-center justify-center shrink-0"
-                    >
-                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                        check
-                      </span>
-                    </button>
+                    <div className="flex items-center gap-gutter-xs">
+                      <input
+                        type="text"
+                        value={editQty}
+                        onChange={(e) => setEditQty(e.target.value)}
+                        aria-label="मात्रा बदलें"
+                        className="flex-1 min-h-[44px] px-gutter-sm rounded-sm bg-light-surface-container-lowest border border-light-outline text-center font-body text-body-md"
+                      />
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        value={editTotal}
+                        onChange={(e) => setEditTotal(e.target.value)}
+                        aria-label="रकम बदलें"
+                        className="w-24 min-h-[44px] px-gutter-sm rounded-sm bg-light-surface-container-lowest border border-light-outline text-right font-body text-body-md tabular-nums"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => saveInlineEdit(item.id)}
+                        aria-label="सेव करें"
+                        className="min-w-[44px] min-h-[44px] px-gutter-md rounded-sm bg-success text-on-success font-label text-label-md inline-flex items-center justify-center shrink-0"
+                      >
+                        <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                          check
+                        </span>
+                      </button>
+                    </div>
                   </li>
                 ) : (
                   <li key={item.id} className="min-h-[48px] px-gutter-md py-gutter-xs grid grid-cols-12 items-center gap-gutter-xs">
